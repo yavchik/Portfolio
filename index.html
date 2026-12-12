@@ -236,7 +236,12 @@
     "title": "Є ІДЕЯ?\nЗРОБІМО САЙТ.", /* ЗМІНИТИ */
     "description": "Напишіть, чим займається ваш бізнес і який сайт потрібен. Обговоримо задачу, терміни та вартість.", /* ЗМІНИТИ */
     "buttonLabel": "Написати Владу", /* ЗМІНИТИ */
-    "note": "Vlad Yavorsky / Дизайн і розробка" /* ЗМІНИТИ */
+    "note": "Vlad Yavorsky / Дизайн і розробка", /* ЗМІНИТИ */
+    "socialsLabel": "Або напишіть напряму", /* ЗМІНИТИ */
+    "socials": [ /* ЗМІНИТИ: порожній список ховає блок */
+      { "name": "Instagram", "handle": "@yavchik01", "url": "https://instagram.com/yavchik01" }, /* ЗМІНИТИ */
+      { "name": "Telegram", "handle": "@Yavchik", "url": "https://t.me/Yavchik" } /* ЗМІНИТИ */
+    ]
   },
   "footer": { /* ЗМІНИТИ */
     "copyright": "Vlad Yavorsky. Дизайн і розробка.", /* ЗМІНИТИ */
@@ -301,6 +306,11 @@
   function pfLink(label, url, classes, notice = '') {
     return '<a class="' + classes + '" href="' + pfEscape(pfUrl(url)) + '"' + (notice ? ' data-notice="' + pfEscape(notice) + '"' : '') + '><span>' + pfEscape(label) + '</span><span class="pf-arrow" aria-hidden="true">↗</span></a>';
   }
+function renderSocials(C){
+ const E=pfEscape, list=(C.contact.socials||[]).filter(s=>s&&s.url);
+ if(!list.length) return '';
+ return '<div class="pf-socials"><p class="pf-socials-label">'+E(C.contact.socialsLabel)+'</p><ul>'+list.map(s=>'<li><a class="pf-social" href="'+E(pfUrl(s.url))+'" target="_blank" rel="noopener" data-social="'+E(s.name)+'"><span class="pf-social-name">'+E(s.name)+'</span><span class="pf-social-handle">'+E(s.handle)+'</span><span class="pf-arrow" aria-hidden="true">↗</span></a></li>').join('')+'</ul></div>';
+}
 function renderProjectCard(C,p,i){
  const E=pfEscape;
  const photo=pfUrl(p.image,true);
@@ -348,7 +358,7 @@ function renderProjectCard(C,p,i){
           <div class="pf-project-list">${cards}</div>
         </section>
         ${renderProcess(C)}
-        <section class="pf-contact" id="pf-contact" aria-labelledby="pf-contact-title"><div class="pf-shell"><div class="pf-contact-top"><p class="pf-eyebrow">${E(C.contact.eyebrow)}</p><p>${E(C.contact.note)}</p></div><div class="pf-contact-grid"><h2 class="pf-contact-title pf-reveal" id="pf-contact-title">${E(C.contact.title)}</h2><div class="pf-contact-copy"><p>${E(C.contact.description)}</p><button class="pf-contact-button" type="button" data-open-form aria-haspopup="dialog" aria-controls="pf-request-dialog"><span>${E(C.contact.buttonLabel)}</span><span class="pf-arrow" aria-hidden="true">↗</span></button><noscript><p class="pf-form-nojs">${E(C.form.noScriptMessage)}</p></noscript></div></div></div></section>
+        <section class="pf-contact" id="pf-contact" aria-labelledby="pf-contact-title"><div class="pf-shell"><div class="pf-contact-top"><p class="pf-eyebrow">${E(C.contact.eyebrow)}</p><p>${E(C.contact.note)}</p></div><div class="pf-contact-grid"><h2 class="pf-contact-title pf-reveal" id="pf-contact-title">${E(C.contact.title)}</h2><div class="pf-contact-copy"><p>${E(C.contact.description)}</p><button class="pf-contact-button" type="button" data-open-form aria-haspopup="dialog" aria-controls="pf-request-dialog"><span>${E(C.contact.buttonLabel)}</span><span class="pf-arrow" aria-hidden="true">↗</span></button><noscript><p class="pf-form-nojs">${E(C.form.noScriptMessage)}</p></noscript>${renderSocials(C)}</div></div></div></section>
       </main>
       <footer class="pf-footer"><div class="pf-shell"><span>© ${new Date().getFullYear()} ${E(C.footer.copyright)}</span><a href="${E(pfUrl(C.footer.backUrl))}">${E(C.footer.backLabel)} <span aria-hidden="true">↑</span></a></div></footer>
 
@@ -553,6 +563,9 @@ function renderProjectCard(C,p,i){
     document.querySelectorAll('[data-open-form]').forEach(button => {
       ['pointerenter', 'focus', 'touchstart'].forEach(type => button.addEventListener(type, warmUp, { once: true, passive: true }));
     });
+    document.querySelectorAll('[data-social]').forEach(link => link.addEventListener('click', () => {
+      if (typeof window.fbq === 'function') window.fbq('track', 'Contact', { content_name: link.dataset.social });
+    }));
     document.querySelectorAll('[data-open-form]').forEach(button => button.addEventListener('click', () => {
       warmUp();
       opener = button;
@@ -934,6 +947,7 @@ function renderProjectCard(C,p,i){
     .pf-scroll-link:hover{color:var(--pf-text)}
     .pf-scroll-link>span[aria-hidden]{display:inline-block;animation:pf-scroll-hint 2.2s ease-in-out infinite}
     @keyframes pf-scroll-hint{0%,100%{transform:none}50%{transform:translateY(5px)}}
+    .pf-socials{margin-top:34px;padding-top:24px;border-top:1px solid var(--pf-contactLine)}.pf-socials-label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--pf-contactMuted);margin:0 0 6px}.pf-socials ul{list-style:none;margin:0;padding:0}.pf-socials li+li{border-top:1px solid var(--pf-contactLine)}.pf-social{display:flex;align-items:center;gap:16px;min-height:52px;color:var(--pf-contactText);text-decoration:none}.pf-social-name{font-weight:700;font-size:1rem}.pf-social-handle{color:var(--pf-contactMuted);font-size:.875rem;margin-right:auto}.pf-social .pf-arrow{display:inline-block;transition:transform .3s cubic-bezier(.2,.8,.2,1.4)}.pf-social:hover .pf-arrow,.pf-social:focus-visible .pf-arrow{transform:translate(4px,-4px)}.pf-social:hover .pf-social-handle{color:var(--pf-contactText)}
     .pf-footer a>span{display:inline-block;transition:transform .3s cubic-bezier(.2,.8,.2,1.4)}
     .pf-footer a:hover>span{transform:translateY(-5px)}
     .pf-dialog-close{transition:transform .35s cubic-bezier(.2,.8,.2,1.4),border-color .3s ease,color .3s ease}
@@ -1093,7 +1107,7 @@ function renderProjectCard(C,p,i){
         </section>
         <section class="pf-process pf-shell" id="pf-process" aria-labelledby="pf-process-title"><div class="pf-process-heading pf-reveal"><p class="pf-eyebrow">ЯК МИ ПРАЦЮЄМО</p><h2 class="pf-section-title pf-metal-text" id="pf-process-title">Етапи роботи</h2><p>П’ять зрозумілих кроків від першої розмови до сайту, що приймає заявки. На кожному етапі ви бачите результат і погоджуєте його.</p></div><ol class="pf-steps"><li class="pf-step pf-reveal" style="--pf-index:0"><div class="pf-step-head"><span class="pf-step-number" aria-hidden="true">01</span><span class="pf-step-dot" aria-hidden="true"></span></div><h3>Знайомство</h3><p>Обговорюємо ваш бізнес, клієнтів і цілі сайту. Ставлю запитання, щоб зрозуміти задачу, і пропоную рішення.</p><p class="pf-step-result"><span>Результат</span>Зрозуміла задача, терміни й вартість</p></li><li class="pf-step pf-reveal" style="--pf-index:1"><div class="pf-step-head"><span class="pf-step-number" aria-hidden="true">02</span><span class="pf-step-dot" aria-hidden="true"></span></div><h3>Структура</h3><p>Продумую, з яких блоків складається сайт і як відвідувач дійде до заявки. Разом збираємо тексти й матеріали.</p><p class="pf-step-result"><span>Результат</span>Карта сайту й тексти</p></li><li class="pf-step pf-reveal" style="--pf-index:2"><div class="pf-step-head"><span class="pf-step-number" aria-hidden="true">03</span><span class="pf-step-dot" aria-hidden="true"></span></div><h3>Дизайн</h3><p>Малюю макет для комп’ютера й телефону у стилі вашого бренду. Ви дивитеся, коментуєте, я вношу правки.</p><p class="pf-step-result"><span>Результат</span>Погоджений макет</p></li><li class="pf-step pf-reveal" style="--pf-index:3"><div class="pf-step-head"><span class="pf-step-number" aria-hidden="true">04</span><span class="pf-step-dot" aria-hidden="true"></span></div><h3>Розробка</h3><p>Верстаю сайт, додаю анімації, форму заявки й адаптацію під усі екрани. Перевіряю швидкість і зручність.</p><p class="pf-step-result"><span>Результат</span>Робочий сайт на тестовому посиланні</p></li><li class="pf-step pf-reveal" style="--pf-index:4"><div class="pf-step-head"><span class="pf-step-number" aria-hidden="true">05</span><span class="pf-step-dot" aria-hidden="true"></span></div><h3>Запуск</h3><p>Підключаю домен, аналітику та сповіщення про заявки. Після запуску допомагаю з правками.</p><p class="pf-step-result"><span>Результат</span>Сайт онлайн, заявки йдуть вам</p></li></ol></section>
         <section class="pf-contact" id="pf-contact" aria-labelledby="pf-contact-title"><div class="pf-shell"><div class="pf-contact-top"><p class="pf-eyebrow">НАСТУПНИЙ ПРОЄКТ — ВАШ</p><p>Vlad Yavorsky / Дизайн і розробка</p></div><div class="pf-contact-grid"><h2 class="pf-contact-title pf-reveal" id="pf-contact-title">Є ІДЕЯ?
-ЗРОБІМО САЙТ.</h2><div class="pf-contact-copy"><p>Напишіть, чим займається ваш бізнес і який сайт потрібен. Обговоримо задачу, терміни та вартість.</p><button class="pf-contact-button" type="button" data-open-form aria-haspopup="dialog" aria-controls="pf-request-dialog"><span>Написати Владу</span><span class="pf-arrow" aria-hidden="true">↗</span></button><noscript><p class="pf-form-nojs">Для надсилання заявки увімкніть JavaScript у браузері.</p></noscript></div></div></div></section>
+ЗРОБІМО САЙТ.</h2><div class="pf-contact-copy"><p>Напишіть, чим займається ваш бізнес і який сайт потрібен. Обговоримо задачу, терміни та вартість.</p><button class="pf-contact-button" type="button" data-open-form aria-haspopup="dialog" aria-controls="pf-request-dialog"><span>Написати Владу</span><span class="pf-arrow" aria-hidden="true">↗</span></button><noscript><p class="pf-form-nojs">Для надсилання заявки увімкніть JavaScript у браузері.</p></noscript><div class="pf-socials"><p class="pf-socials-label">Або напишіть напряму</p><ul><li><a class="pf-social" href="https://instagram.com/yavchik01" target="_blank" rel="noopener" data-social="Instagram"><span class="pf-social-name">Instagram</span><span class="pf-social-handle">@yavchik01</span><span class="pf-arrow" aria-hidden="true">↗</span></a></li><li><a class="pf-social" href="https://t.me/Yavchik" target="_blank" rel="noopener" data-social="Telegram"><span class="pf-social-name">Telegram</span><span class="pf-social-handle">@Yavchik</span><span class="pf-arrow" aria-hidden="true">↗</span></a></li></ul></div></div></div></div></section>
       </main>
       <footer class="pf-footer"><div class="pf-shell"><span>© 2026 Vlad Yavorsky. Дизайн і розробка.</span><a href="#pf-top">Нагору <span aria-hidden="true">↑</span></a></div></footer>
 
